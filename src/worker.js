@@ -23,7 +23,6 @@ const BETS = [
   { id: 'nfl2', emoji: '🏈', q: 'Eagles at Cowboys (2:30 PM): who wins?', options: ['Eagles', 'Cowboys'] },
   { id: 'nfl3', emoji: '🏈', q: 'Chiefs at Bills (6:20 PM): who wins?', options: ['Chiefs', 'Bills'] },
   { id: 'tcu', emoji: '🏈', q: 'TCU at Texas Tech (6:00 PM): who wins?', options: ['TCU', 'Texas Tech'] },
-  { id: 'zags', emoji: '🏀', q: 'Gonzaga vs Baylor (9:30 PM): who wins?', options: ['Gonzaga', 'Baylor'] },
 ];
 
 const TIEBREAK = { id: 'tiebreak', emoji: '🎯', q: 'Tiebreaker: total baby blowouts today (closest wins)' };
