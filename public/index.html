@@ -73,6 +73,12 @@ h1{font-size:clamp(38px,11vw,60px);line-height:.95;color:var(--gold);text-shadow
 .btn.ghost{background:transparent;color:var(--cran);border:2px solid var(--cran)}
 .btn.small{padding:7px 11px;font-size:13px;border-radius:9px}
 .tb-list{padding:0 16px 16px;font-size:13.5px;color:#7a6348;display:flex;flex-wrap:wrap;gap:6px 12px;text-transform:capitalize}
+.answers{display:grid;gap:6px;padding:0 16px 14px}
+.ans{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:15px}
+.ans img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.ans .lbl{flex:1;min-width:0;overflow-wrap:anywhere}
+.ans.win{border-color:var(--sage);background:#e9f3df}
+.ans.lose{opacity:.55}
 .admin-row{display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap}
 
 /* leaderboard */
@@ -211,15 +217,20 @@ async function load(quiet) {
 
 const picksFor = (betId) => S.picks.filter((p) => p.bet_id === betId);
 const myPick = (betId) => (S.picks.find((p) => p.bet_id === betId && p.player === me) || {}).choice;
+const isText = (b) => b.type === 'text';
+const winnersOf = (b) => { try { return JSON.parse(S.results[b.id]) || []; } catch { return []; } };
+const gotIt = (b, pick) => (isText(b) ? winnersOf(b).includes(pick.player) : S.results[b.id] === pick.choice);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
 const face = (p) => `faces/${p}.jpg`;
 
 function standings() {
-  const settledIds = S.bets.filter((b) => S.results[b.id] !== undefined).map((b) => b.id);
+  const settledBets = S.bets.filter((b) => S.results[b.id] !== undefined);
+  const settledIds = settledBets.map((b) => b.id);
   const tbResult = S.results.tiebreak !== undefined ? Number(S.results.tiebreak) : null;
   const rows = S.players.map((p) => {
     const mine = S.picks.filter((x) => x.player === p);
     const made = mine.filter((x) => x.bet_id !== 'tiebreak').length;
-    const pts = mine.filter((x) => settledIds.includes(x.bet_id) && S.results[x.bet_id] === x.choice).length;
+    const pts = mine.filter((x) => { const b = settledBets.find((y) => y.id === x.bet_id); return b && gotIt(b, x); }).length;
     const tb = mine.find((x) => x.bet_id === 'tiebreak');
     const tbDiff = tb && tbResult !== null ? Math.abs(Number(tb.choice) - tbResult) : null;
     return { p, made, pts, tbDiff };
@@ -263,6 +274,19 @@ function render() {
     const isSettled = result !== undefined;
     const mine = myPick(b.id);
     const pk = picksFor(b.id);
+    if (isText(b)) {
+      const wins = isSettled ? winnersOf(b) : [];
+      const answers = pk.map((x) => {
+        const w = wins.includes(x.player);
+        return `<div class="ans ${isSettled ? (w ? 'win' : 'lose') : ''}"><img src="${face(x.player)}" alt=""><span class="lbl"><b>${cap(x.player)}</b> ${esc(x.choice)}</span>${w ? '<span class="check">✅</span>' : ''}${admin ? `<button class="btn small ghost" data-win="${esc(b.id)}" data-who="${x.player}">${w ? 'Undo' : '✔ Right'}</button>` : ''}</div>`;
+      }).join('');
+      const ttag = isSettled ? (wins.length ? 'Settled' : 'Settled, nobody got it') : S.locked ? 'Locked in' : mine ? 'Your answer is in' : 'Type-in';
+      const dis = (S.locked || isSettled) ? 'disabled' : '';
+      const tAdmin = admin ? `<div class="admin-row">${isSettled ? `<button class="btn small ghost" data-unsettle="${esc(b.id)}">Reopen</button>` : `<button class="btn small ghost" data-nobody="${esc(b.id)}">Nobody got it</button>`}${b.custom ? `<button class="btn small ghost" data-remove="${esc(b.id)}">Delete bet</button>` : ''}</div>` : '';
+      return `<article class="bet ${isSettled ? 'settled' : ''}"><div class="bet-head"><div class="bet-emoji">${esc(b.emoji)}</div><div style="flex:1"><div class="bet-tag">${ttag}</div><div class="bet-q">${esc(b.q)}</div></div></div>
+        <div class="tb-row"><input id="txt_${esc(b.id)}" type="text" maxlength="40" autocomplete="off" placeholder="Type your answer" value="${mine !== undefined ? esc(mine) : ''}" ${dis}><button class="btn" data-savetext="${esc(b.id)}" ${dis}>Save</button></div>
+        <div class="answers">${answers || '<div class="tb-list" style="padding:0">No answers yet.</div>'}</div>${tAdmin}</article>`;
+    }
     const two = b.options.length === 2 ? 'two' : '';
     const opts = b.options.map((o) => {
       const who = pk.filter((x) => x.choice === o).map((x) => `<img src="${face(x.player)}" alt="${x.player}" title="${x.player}">`).join('');
@@ -286,9 +310,11 @@ function render() {
     ${admin ? `<div class="admin-row"><button class="btn small ghost" id="tbSettle">✔ Set final count</button></div>` : ''}</article>`;
 
   // keep typing state in tiebreak input across polls
-  const active = document.activeElement && document.activeElement.id === 'tbInput' ? document.activeElement.value : null;
+  const activeId = document.activeElement && document.activeElement.closest('#bets') ? document.activeElement.id : null;
+  const dirty = [...document.querySelectorAll('#bets input')].filter((i) => i.value !== i.defaultValue).map((i) => [i.id, i.value]);
   $('#bets').innerHTML = html;
-  if (active !== null) { const i = $('#tbInput'); i.value = active; i.focus(); }
+  dirty.forEach(([id, v]) => { const i = document.getElementById(id); if (i && !i.disabled) i.value = v; });
+  if (activeId) { const i = document.getElementById(activeId); if (i) i.focus(); }
 
   renderComm();
 }
@@ -304,9 +330,9 @@ function renderComm() {
       <button class="btn" id="lockBtn">${S && S.locked ? 'Reopen betting' : 'Lock all bets'}</button>
       <button class="btn ghost" id="pinOut">Leave desk</button>
     </div>
-    <p class="hint">To settle a bet, use the ✔ buttons that now show under each bet above.</p>
+    <p class="hint">To settle a bet, use the ✔ buttons that now show under each bet above. For type-ins, tap ✔ Right next to every answer that was correct.</p>
     <label class="field">New bet<input id="nbQ" maxlength="140" placeholder="Does Grandpa tell the fishing story?"></label>
-    <label class="field">Options, comma separated<input id="nbO" value="Yes, No"></label>
+    <label class="field">Options, comma separated (leave blank for a type-in)<input id="nbO" value="Yes, No"></label>
     <label class="field">Emoji<input id="nbE" maxlength="4" value="🎲" style="width:80px"></label>
     <div class="row"><button class="btn" id="nbAdd">Add bet</button></div>`;
 }
@@ -326,10 +352,23 @@ const admin = (body, msg) => act(() => api('/api/admin', { pin, ...body }), msg)
 document.addEventListener('click', (ev) => {
   const t = ev.target.closest('button');
   if (!t) return;
-  if (t.dataset.player) { me = t.dataset.player; store.set('gobble-me', me); render(); toast('Betting as ' + me[0].toUpperCase() + me.slice(1)); return; }
+  if (t.dataset.player) { me = t.dataset.player; store.set('gobble-me', me); render(); toast('Betting as ' + cap(me)); return; }
   if (t.dataset.settle) return admin({ action: 'settle', betId: t.dataset.settle, choice: t.dataset.choice }, 'Settled');
   if (t.dataset.unsettle) return admin({ action: 'unsettle', betId: t.dataset.unsettle }, 'Reopened');
   if (t.dataset.remove) return admin({ action: 'removeBet', betId: t.dataset.remove }, 'Bet deleted');
+  if (t.dataset.savetext) {
+    if (!me) { toast('Tap your face up top first'); $('#faces').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    const inp = document.getElementById('txt_' + t.dataset.savetext), v = inp.value.trim();
+    if (!v) return toast('Type an answer first');
+    inp.defaultValue = inp.value;
+    return act(() => api('/api/pick', { player: me, betId: t.dataset.savetext, choice: v }), 'Answer saved');
+  }
+  if (t.dataset.win) {
+    const b = S.bets.find((x) => x.id === t.dataset.win), cur = S.results[b.id] !== undefined ? winnersOf(b) : [];
+    const who = t.dataset.who, winners = cur.includes(who) ? cur.filter((p) => p !== who) : cur.concat(who);
+    return admin({ action: 'settle', betId: b.id, winners }, 'Marked');
+  }
+  if (t.dataset.nobody) return admin({ action: 'settle', betId: t.dataset.nobody, winners: [] }, 'Settled');
   if (t.dataset.bet) {
     if (!me) { toast('Tap your face up top first'); $('#faces').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     // optimistic
@@ -342,6 +381,7 @@ document.addEventListener('click', (ev) => {
     if (!me) return toast('Tap your face up top first');
     const v = $('#tbInput').value;
     if (v === '') return toast('Type a number first');
+    $('#tbInput').defaultValue = v;
     return act(() => api('/api/pick', { player: me, betId: 'tiebreak', choice: Number(v) }), 'Tiebreaker saved');
   }
   if (t.id === 'tbSettle') {
@@ -359,13 +399,17 @@ document.addEventListener('click', (ev) => {
   if (t.id === 'nbAdd') {
     const q = $('#nbQ').value.trim();
     const options = $('#nbO').value.split(',').map((s) => s.trim()).filter(Boolean);
-    if (!q || options.length < 2) return toast('Need a question and at least 2 options');
+    if (!q || options.length === 1) return toast('Need a question, and 2+ options or none');
     document.activeElement.blur();
     return admin({ action: 'addBet', q, options, emoji: $('#nbE').value }, 'Bet added');
   }
   if (t.id === 'playBtn') return toggleSong();
 });
 
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Enter' || !ev.target.closest || !ev.target.closest('#bets .tb-row')) return;
+  ev.target.closest('.tb-row').querySelector('button').click();
+});
 load();
 setInterval(() => { if (!document.hidden) load(true); }, 7000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(true); });

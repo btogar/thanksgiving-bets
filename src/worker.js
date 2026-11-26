@@ -2,31 +2,22 @@
 
 const PLAYERS = ['annie', 'maddie', 'mary', 'brady', 'joe', 'ryan', 'noreen'];
 const BABIES = ['Patrick', 'James', 'George', 'Cora Marie'];
-const GROWNUPS = ['Annie', 'Maddie', 'Mary', 'Brady', 'Joe', 'Ryan', 'Noreen', 'Someone else'];
 const YN = ['Yes', 'No'];
 
 const BETS = [
   { id: 'pregnancy', emoji: '🤰', q: 'Does someone announce a pregnancy?', options: ['Yes', 'No way'] },
-  { id: 'jb', emoji: '🚨', q: 'Does JB get in trouble?', options: YN },
   { id: 'drunk', emoji: '🥴', q: 'Does someone get drunk?', options: YN },
   { id: 'andrew', emoji: '🤢', q: 'Does Andrew vomit?', options: YN },
   { id: 'troy', emoji: '🥂', q: 'Does Troy make a toast at the table?', options: YN },
   { id: 'blowout', emoji: '💩', q: 'Which baby has the first blowout?', options: [...BABIES, 'Nobody (a miracle)'] },
-  { id: 'firstnap', emoji: '😴', q: 'First grown-up asleep after the meal?', options: GROWNUPS },
-  { id: 'napcount', emoji: '🛋️', q: 'How many grown-ups end up napping?', options: ['0 to 2', '3 to 5', '6 or more'] },
   { id: 'firstcry', emoji: '😭', q: 'First baby to melt down at the table?', options: [...BABIES, 'All angels'] },
-  { id: 'babysleep', emoji: '🍼', q: 'Which baby falls asleep first?', options: BABIES },
-  { id: 'late', emoji: '⏰', q: 'When does the food actually hit the table?', options: ['On time', '15 to 45 min late', '45+ min late'] },
-  { id: 'headcount', emoji: '🪑', q: 'Final headcount at the meal?', options: ['Under 30', 'Exactly 30', 'Over 30'] },
-  { id: 'spill', emoji: '🍷', q: 'First spill of the day?', options: ['Wine', 'Gravy', "A kid's cup", 'Nothing spills'] },
-  { id: 'dry', emoji: '🦃', q: 'Does anyone call the turkey dry out loud?', options: YN },
+  { id: 'babysleep', emoji: '🍼', q: 'Which baby falls asleep first after they arrive?', options: BABIES },
+  { id: 'firstnap', emoji: '😴', q: 'First grown-up asleep after the meal?', type: 'text', options: [] },
+  { id: 'napcount', emoji: '🛋️', q: 'How many grown-ups end up napping?', options: ['0 to 2', '3 to 5', '6 or more'] },
+  { id: 'spill', emoji: '🍷', q: 'First spill of the day?', type: 'text', options: [] },
   { id: 'politics', emoji: '🗳️', q: 'Do politics come up before pie?', options: YN },
-  { id: 'break', emoji: '🍽️', q: 'Does a plate or glass break?', options: YN },
   { id: 'pie', emoji: '🥧', q: 'Which pie runs out first?', options: ['Pumpkin', 'Apple', 'Pecan', 'Something else'] },
-  { id: 'pants', emoji: '👖', q: 'Does someone unbutton their pants at the table?', options: YN },
-  { id: 'photo', emoji: '📸', q: 'Family photo: all four babies looking at the camera?', options: ['Yes', 'Not a chance'] },
-  { id: 'tv', emoji: '🏈', q: 'Does someone yell at the TV during football?', options: YN },
-  { id: 'dishes', emoji: '🧽', q: 'Who gets stuck doing the most dishes?', options: GROWNUPS },
+  { id: 'dishes', emoji: '🧽', q: 'Who is the most helpful doing dishes?', type: 'text', options: [] },
 ];
 
 const TIEBREAK = { id: 'tiebreak', emoji: '🎯', q: 'Tiebreaker: total baby blowouts today (closest wins)' };
@@ -39,7 +30,10 @@ const json = (data, status = 200) =>
 
 async function allBets(db) {
   const { results } = await db.prepare('SELECT id, emoji, q, options FROM custom_bets ORDER BY created_at').all();
-  const custom = results.map((r) => ({ id: r.id, emoji: r.emoji, q: r.q, options: JSON.parse(r.options), custom: true }));
+  const custom = results.map((r) => {
+    const options = JSON.parse(r.options);
+    return { id: r.id, emoji: r.emoji, q: r.q, options, custom: true, ...(options.length ? {} : { type: 'text' }) };
+  });
   return [...BETS, ...custom];
 }
 
@@ -80,7 +74,10 @@ async function handlePick(db, body) {
   } else {
     const bet = (await allBets(db)).find((b) => b.id === betId);
     if (!bet) return json({ error: 'That bet does not exist.' }, 404);
-    if (!bet.options.includes(choice)) return json({ error: 'Not an option.' }, 400);
+    if (bet.type === 'text') {
+      choice = String(choice || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+      if (!choice) return json({ error: 'Type an answer first.' }, 400);
+    } else if (!bet.options.includes(choice)) return json({ error: 'Not an option.' }, 400);
     const settled = await db.prepare('SELECT 1 FROM results WHERE bet_id = ?').bind(betId).first();
     if (settled) return json({ error: 'That one is already settled.' }, 403);
   }
@@ -115,7 +112,11 @@ async function handleAdmin(db, body) {
       body.choice = String(n);
     } else {
       const bet = (await allBets(db)).find((b) => b.id === betId);
-      if (!bet || !bet.options.includes(body.choice)) return json({ error: 'Not an option.' }, 400);
+      if (bet && bet.type === 'text') {
+        // type-in bets are settled by marking which bettors got it right
+        const winners = [...new Set((body.winners || []).map(String))].filter((p) => PLAYERS.includes(p));
+        body.choice = JSON.stringify(winners);
+      } else if (!bet || !bet.options.includes(body.choice)) return json({ error: 'Not an option.' }, 400);
     }
     await db
       .prepare('INSERT INTO results (bet_id, choice) VALUES (?, ?) ON CONFLICT(bet_id) DO UPDATE SET choice = excluded.choice')
@@ -127,7 +128,7 @@ async function handleAdmin(db, body) {
     const q = String(body.q || '').trim().slice(0, 140);
     const emoji = String(body.emoji || '🎲').trim().slice(0, 8) || '🎲';
     const options = [...new Set((body.options || []).map((o) => String(o).trim().slice(0, 40)).filter(Boolean))];
-    if (!q || options.length < 2 || options.length > 10) return json({ error: 'Need a question and 2 to 10 options.' }, 400);
+    if (!q || options.length === 1 || options.length > 10) return json({ error: 'Need a question, and either 2 to 10 options or none for a type-in.' }, 400);
     await db
       .prepare('INSERT INTO custom_bets (id, emoji, q, options, created_at) VALUES (?, ?, ?, ?, ?)')
       .bind('c_' + crypto.randomUUID().slice(0, 8), emoji, q, JSON.stringify(options), new Date().toISOString())
