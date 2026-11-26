@@ -16,10 +16,9 @@
   --paper:#fff8ea; --gravy:#4a2f1b; --sage:#5d7a4a; --ink:#2a1a10; --line:#e3d2ad;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;background:var(--cran-deep)}
 body{margin:0;font-family:"DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--cran-deep);
-  background-image:radial-gradient(circle at 20% 0%,#7a1f2e 0,transparent 45%),radial-gradient(circle at 90% 10%,#6b2a12 0,transparent 40%);
-  background-attachment:fixed;min-height:100vh}
+  background-image:radial-gradient(circle at 20% 0%,#7a1f2e 0,transparent 45%),radial-gradient(circle at 90% 10%,#6b2a12 0,transparent 40%);;}
 h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;margin:0;letter-spacing:.01em}
 button{font:inherit;color:inherit;cursor:pointer}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px 96px}
@@ -50,7 +49,7 @@ h1{font-size:clamp(38px,11vw,60px);line-height:.95;color:var(--gold);text-shadow
 .face small{font-weight:500;font-size:11px;color:#8a7357}
 
 /* bets */
-.bet{background:var(--paper);border-radius:18px;margin-top:14px;box-shadow:0 6px 0 rgba(0,0,0,.22);overflow:hidden;position:relative}
+.bet{background:var(--paper);border-radius:18px;margin-top:14px;box-shadow:0 6px 0 rgba(0,0,0,.22)}
 .bet-head{display:flex;gap:12px;align-items:flex-start;padding:16px 16px 10px}
 .bet-emoji{font-size:30px;line-height:1}
 .bet-q{font-size:17px;font-weight:700;line-height:1.25;flex:1}
@@ -206,7 +205,7 @@ async function api(path, body) {
 
 async function load(quiet) {
   if (busy) return;
-  try { S = await api('/api/state'); render(); }
+  try { const n = await api('/api/state'); const k = JSON.stringify(n); if (k === load.last) return; load.last = k; S = n; render(); }
   catch (e) { if (!quiet) toast('Could not load bets. Check your signal.'); }
 }
 
@@ -468,7 +467,7 @@ function toggleSong() {
     timers.push(setTimeout(() => {
       document.querySelectorAll('.lyrics li.on').forEach((li) => li.classList.remove('on'));
       const li = document.querySelector(`.lyrics li[data-line="${i}"]`);
-      if (li) { li.classList.add('on'); li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      if (li) li.classList.add('on');
       $('#move').textContent = line.move;
     }, (at - start + 0.25) * 1000));
     let nt = t;
