@@ -494,6 +494,7 @@ function stopSong() {
 function toggleSong() {
   if (ctx) return stopSong();
   ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') ctx.resume();
   master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
   const lead = ctx.createBiquadFilter(); lead.type = 'lowpass'; lead.frequency.value = 2400; lead.connect(master);
   $('#song').classList.add('playing');
@@ -534,6 +535,19 @@ function toggleSong() {
   gobble(t + beat * 0.5); clap(t + beat * 2); clap(t + beat * 2.5);
   timers.push(setTimeout(stopSong, (t - start + beat * 4) * 1000));
 }
+
+// Start the music as soon as the browser allows it: right away if it can, otherwise on the first tap.
+(function autoplay() {
+  let ok = false;
+  try { const probe = new (window.AudioContext || window.webkitAudioContext)(); ok = probe.state === 'running'; probe.close(); } catch {}
+  if (ok) return toggleSong();
+  const go = (ev) => {
+    document.removeEventListener('click', go, true); document.removeEventListener('keydown', go, true);
+    if (ctx || (ev.target.closest && ev.target.closest('#playBtn'))) return;
+    toggleSong();
+  };
+  document.addEventListener('click', go, true); document.addEventListener('keydown', go, true);
+})();
 </script>
 </body>
 </html>
