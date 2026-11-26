@@ -9,6 +9,7 @@ const BETS = [
   { id: 'drunk', emoji: '🥴', q: 'Does someone get drunk?', options: YN },
   { id: 'andrew', emoji: '🤢', q: 'Does Andrew vomit?', options: YN },
   { id: 'troy', emoji: '🥂', q: 'Does Troy make a toast at the table?', options: YN },
+  { id: 'seamus', emoji: '🤗', q: 'Is Seamus willing to give Brady a hug?', options: YN },
   { id: 'blowout', emoji: '💩', q: 'Which baby has the first blowout?', options: [...BABIES, 'Nobody (a miracle)'] },
   { id: 'firstcry', emoji: '😭', q: 'First baby to melt down at the table?', options: [...BABIES, 'All angels'] },
   { id: 'babysleep', emoji: '🍼', q: 'Which baby falls asleep first after they arrive?', options: BABIES },
@@ -18,6 +19,9 @@ const BETS = [
   { id: 'politics', emoji: '🗳️', q: 'Do politics come up before pie?', options: YN },
   { id: 'pie', emoji: '🥧', q: 'Which pie runs out first?', options: ['Pumpkin', 'Apple', 'Pecan', 'Something else'] },
   { id: 'dishes', emoji: '🧽', q: 'Who is the most helpful doing dishes?', type: 'text', options: [] },
+  { id: 'nfl1', emoji: '🏈', q: 'Bears at Lions (11:00 AM): who wins?', options: ['Bears', 'Lions'] },
+  { id: 'nfl2', emoji: '🏈', q: 'Eagles at Cowboys (2:30 PM): who wins?', options: ['Eagles', 'Cowboys'] },
+  { id: 'nfl3', emoji: '🏈', q: 'Chiefs at Bills (6:20 PM): who wins?', options: ['Chiefs', 'Bills'] },
 ];
 
 const TIEBREAK = { id: 'tiebreak', emoji: '🎯', q: 'Tiebreaker: total baby blowouts today (closest wins)' };
