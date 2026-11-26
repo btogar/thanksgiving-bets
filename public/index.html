@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>The Gobble Book | Thanksgiving Bets</title>
+<meta name="theme-color" content="#5a1420">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦃</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cran:#5a1420; --cran-deep:#3d0c15; --pumpkin:#e2711d; --gold:#f2b134; --cream:#fbf1dc;
+  --paper:#fff8ea; --gravy:#4a2f1b; --sage:#5d7a4a; --ink:#2a1a10; --line:#e3d2ad;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"DM Sans",system-ui,sans-serif;color:var(--ink);background:var(--cran-deep);
+  background-image:radial-gradient(circle at 20% 0%,#7a1f2e 0,transparent 45%),radial-gradient(circle at 90% 10%,#6b2a12 0,transparent 40%);
+  background-attachment:fixed;min-height:100vh}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;margin:0;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px 96px}
+
+/* header */
+header{text-align:center;padding:28px 0 8px;color:var(--cream)}
+.turkey{font-size:54px;display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+h1{font-size:clamp(38px,11vw,60px);line-height:.95;color:var(--gold);text-shadow:0 3px 0 var(--cran-deep),0 5px 0 rgba(0,0,0,.25)}
+.sub{margin:10px 0 0;font-size:15px;opacity:.9}
+.board{display:flex;justify-content:center;gap:8px;margin:18px 0 6px;flex-wrap:wrap}
+.chip{background:rgba(0,0,0,.28);border:1px solid rgba(242,177,52,.45);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;color:var(--cream);letter-spacing:.03em}
+.chip b{color:var(--gold)}
+.chip.open{border-color:#8fd36b;color:#c9f3b4}
+.chip.locked{border-color:#ff9a8a;color:#ffd0c8}
+
+/* sections */
+.panel{background:var(--paper);border-radius:18px;padding:18px 16px;margin-top:18px;box-shadow:0 8px 0 rgba(0,0,0,.22)}
+.panel h2{font-size:22px;color:var(--cran)}
+.hint{font-size:13.5px;color:#7a6348;margin:4px 0 0}
+
+/* who are you */
+.faces{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 6px;margin-top:14px}
+.face{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:700;font-size:13px;text-transform:capitalize}
+.face img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--line);transition:transform .15s,border-color .15s}
+.face.me img{border-color:var(--pumpkin);transform:scale(1.1);box-shadow:0 0 0 4px rgba(226,113,29,.25)}
+.face.me span{color:var(--pumpkin)}
+.face small{font-weight:500;font-size:11px;color:#8a7357}
+
+/* bets */
+.bet{background:var(--paper);border-radius:18px;margin-top:14px;box-shadow:0 6px 0 rgba(0,0,0,.22);overflow:hidden;position:relative}
+.bet-head{display:flex;gap:12px;align-items:flex-start;padding:16px 16px 10px}
+.bet-emoji{font-size:30px;line-height:1}
+.bet-q{font-size:17px;font-weight:700;line-height:1.25;flex:1}
+.bet-tag{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8a7357;margin-bottom:3px}
+.bet.settled .bet-tag{color:var(--sage)}
+.opts{display:grid;gap:8px;padding:0 16px 16px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:10px;min-height:48px;width:100%;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:500;font-size:15.5px;transition:border-color .12s,background .12s}
+.opt:disabled{cursor:default;color:var(--ink);opacity:1}
+.opt .lbl{flex:1}
+.opt.mine{border-color:var(--pumpkin);background:#fff1df;font-weight:700}
+.opt.win{border-color:var(--sage);background:#e9f3df}
+.opt.lose{opacity:.55}
+.opt .who{display:flex}
+.opt .who img{width:26px;height:26px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin-left:-8px}
+.opt .who img:first-child{margin-left:0}
+.opt .check{font-size:16px}
+.tb-row{display:flex;gap:8px;padding:0 16px 8px}
+.tb-row input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.btn{background:var(--pumpkin);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:700;font-size:15px}
+.btn.ghost{background:transparent;color:var(--cran);border:2px solid var(--cran)}
+.btn.small{padding:7px 11px;font-size:13px;border-radius:9px}
+.tb-list{padding:0 16px 16px;font-size:13.5px;color:#7a6348;display:flex;flex-wrap:wrap;gap:6px 12px;text-transform:capitalize}
+.admin-row{display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap}
+
+/* leaderboard */
+.lb{list-style:none;margin:12px 0 0;padding:0}
+.lb li{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px dashed var(--line)}
+.lb li:first-child{border-top:0}
+.lb .rank{width:22px;font-family:"Alfa Slab One",serif;color:#b39a70;font-size:17px;text-align:center}
+.lb img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
+.lb .nm{flex:1;font-weight:700;text-transform:capitalize}
+.lb .nm small{display:block;font-weight:500;color:#8a7357;font-size:12px;text-transform:none}
+.lb .pts{font-family:"Alfa Slab One",serif;font-size:22px;color:var(--cran)}
+.lb li.lead img{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,177,52,.35)}
+
+/* song */
+.song{background:linear-gradient(160deg,#e2711d,#c2470f);color:#fff7e6}
+.song h2{color:#fff}
+.song .hint{color:#ffe2c2}
+.dancers{display:flex;justify-content:center;margin:14px 0 4px}
+.dancers img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin:0 -3px}
+.playing .dancers img{animation:jig .45s ease-in-out infinite alternate}
+.playing .dancers img:nth-child(even){animation-delay:.225s}
+@keyframes jig{from{transform:translateY(0) rotate(-12deg)}to{transform:translateY(-10px) rotate(12deg)}}
+.move{text-align:center;font-family:"Alfa Slab One",serif;font-size:20px;min-height:28px;margin-top:8px;color:#fff3c9}
+.lyrics{margin:12px 0 0;padding:0;list-style:none;font-size:16px;line-height:1.3}
+.lyrics li{padding:5px 10px;border-radius:8px;opacity:.75;transition:all .12s}
+.lyrics li.on{opacity:1;background:rgba(0,0,0,.22);font-weight:700;transform:scale(1.02)}
+.lyrics li.gap{height:10px;padding:0}
+.song .btn{background:#fff;color:#b23f0c;width:100%;margin-top:14px;font-size:17px;padding:14px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;font-size:13px}
+.steps div{background:rgba(0,0,0,.16);border-radius:10px;padding:8px 10px}
+.steps b{display:block}
+
+/* commissioner */
+.comm summary{font-family:"Alfa Slab One",serif;font-size:18px;color:var(--cran);cursor:pointer;list-style:none}
+.comm summary::-webkit-details-marker{display:none}
+.comm summary::after{content:" +";color:var(--pumpkin)}
+.comm[open] summary::after{content:" −"}
+.field{display:block;margin-top:10px;font-size:13px;font-weight:700;color:#7a6348}
+.field input,.field textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-weight:700;font-size:14px;transition:transform .25s;z-index:10;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+footer{text-align:center;color:rgba(251,241,220,.6);font-size:12px;margin-top:26px}
+@media (min-width:520px){.faces{grid-template-columns:repeat(7,1fr)}.opts.two{grid-template-columns:1fr 1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="turkey" aria-hidden="true">🦃</div>
+    <h1>The Gobble Book</h1>
+    <p class="sub">Thanksgiving 2026. Seven bettors, thirty relatives, zero integrity.</p>
+    <div class="board">
+      <span class="chip">POT <b id="pot">$35</b></span>
+      <span class="chip">BUY-IN <b>$5</b></span>
+      <span class="chip open" id="status">BETS OPEN</span>
+    </div>
+  </header>
+
+  <section class="panel">
+    <h2>Who's betting?</h2>
+    <p class="hint">Tap your face, then tap your picks. They save as you go.</p>
+    <div class="faces" id="faces"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Leaderboard</h2>
+    <p class="hint" id="lbHint">One point per correct call. Most points takes the pot.</p>
+    <ol class="lb" id="lb"></ol>
+  </section>
+
+  <div id="bets"></div>
+
+  <section class="panel song" id="song">
+    <h2>The Gobble Dance</h2>
+    <p class="hint">Everybody up. Sound on.</p>
+    <div class="dancers" id="dancers"></div>
+    <div class="move" id="move"></div>
+    <div class="steps">
+      <div><b>1. Gobble hands</b>Make beaks, snap them 4 times</div>
+      <div><b>2. Flap wings</b>Elbows out, flap 4 times</div>
+      <div><b>3. Wattle wiggle</b>Wiggle down low, shake the tail</div>
+      <div><b>4. Clap clap</b>Then yell "gobble gobble!"</div>
+    </div>
+    <button class="btn" id="playBtn">▶ Play the Gobble Dance</button>
+    <ul class="lyrics" id="lyrics"></ul>
+  </section>
+
+  <section class="panel">
+    <details class="comm" id="comm">
+      <summary>Commissioner's desk</summary>
+      <p class="hint">PIN needed. Lock the bets, mark what actually happened, add new bets.</p>
+      <div id="commBody"></div>
+    </details>
+  </section>
+
+  <footer>For entertainment and bragging rights. Settle up in cash or pie.</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+  del(k) { try { localStorage.removeItem(k); } catch {} },
+};
+let S = null;
+let me = store.get('gobble-me');
+let pin = store.get('gobble-pin');
+let busy = false;
+
+function toast(msg) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+async function api(path, body) {
+  const res = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {});
+  const data = await res.json().catch(() => ({ error: 'Bad response' }));
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+async function load(quiet) {
+  if (busy) return;
+  try { S = await api('/api/state'); render(); }
+  catch (e) { if (!quiet) toast('Could not load bets. Check your signal.'); }
+}
+
+const picksFor = (betId) => S.picks.filter((p) => p.bet_id === betId);
+const myPick = (betId) => (S.picks.find((p) => p.bet_id === betId && p.player === me) || {}).choice;
+const face = (p) => `faces/${p}.jpg`;
+
+function standings() {
+  const settledIds = S.bets.filter((b) => S.results[b.id] !== undefined).map((b) => b.id);
+  const tbResult = S.results.tiebreak !== undefined ? Number(S.results.tiebreak) : null;
+  const rows = S.players.map((p) => {
+    const mine = S.picks.filter((x) => x.player === p);
+    const made = mine.filter((x) => x.bet_id !== 'tiebreak').length;
+    const pts = mine.filter((x) => settledIds.includes(x.bet_id) && S.results[x.bet_id] === x.choice).length;
+    const tb = mine.find((x) => x.bet_id === 'tiebreak');
+    const tbDiff = tb && tbResult !== null ? Math.abs(Number(tb.choice) - tbResult) : null;
+    return { p, made, pts, tbDiff };
+  });
+  rows.sort((a, b) => b.pts - a.pts || (a.tbDiff ?? 999) - (b.tbDiff ?? 999) || b.made - a.made);
+  return { rows, settled: settledIds.length };
+}
+
+function render() {
+  if (!S) return;
+  const st = $('#status');
+  st.textContent = S.locked ? 'BETS LOCKED' : 'BETS OPEN';
+  st.className = 'chip ' + (S.locked ? 'locked' : 'open');
+  $('#pot').textContent = '$' + S.players.length * S.buyIn;
+
+  // faces
+  const total = S.bets.length;
+  $('#faces').innerHTML = S.players.map((p) => {
+    const n = S.picks.filter((x) => x.player === p && x.bet_id !== 'tiebreak').length;
+    return `<button class="face ${p === me ? 'me' : ''}" data-player="${p}"><img src="${face(p)}" alt=""><span>${p}</span><small>${n}/${total} in</small></button>`;
+  }).join('');
+
+  // leaderboard
+  const { rows, settled } = standings();
+  const top = rows[0];
+  const done = settled === total && total > 0;
+  $('#lbHint').textContent = settled === 0
+    ? 'One point per correct call. Most points takes the pot.'
+    : done ? `All ${total} bets settled. ${top.p[0].toUpperCase() + top.p.slice(1)} takes the pot.` : `${settled} of ${total} bets settled.`;
+  $('#lb').innerHTML = rows.map((r, i) => {
+    const lead = settled > 0 && r.pts === top.pts && r.pts > 0;
+    return `<li class="${lead ? 'lead' : ''}"><span class="rank">${i + 1}</span><img src="${face(r.p)}" alt="">
+      <span class="nm">${r.p}${lead ? ' 👑' : ''}<small>${r.made}/${total} picks in${r.tbDiff !== null ? ', tiebreak off by ' + r.tbDiff : ''}</small></span>
+      <span class="pts">${r.pts}</span></li>`;
+  }).join('');
+
+  // bets
+  const admin = !!pin;
+  let html = S.bets.map((b) => {
+    const result = S.results[b.id];
+    const isSettled = result !== undefined;
+    const mine = myPick(b.id);
+    const pk = picksFor(b.id);
+    const two = b.options.length === 2 ? 'two' : '';
+    const opts = b.options.map((o) => {
+      const who = pk.filter((x) => x.choice === o).map((x) => `<img src="${face(x.player)}" alt="${x.player}" title="${x.player}">`).join('');
+      const cls = ['opt', mine === o ? 'mine' : '', isSettled ? (result === o ? 'win' : 'lose') : ''].join(' ');
+      const dis = (S.locked || isSettled) ? 'disabled' : '';
+      return `<button class="${cls}" ${dis} data-bet="${esc(b.id)}" data-choice="${esc(o)}"><span class="lbl">${esc(o)}</span>${isSettled && result === o ? '<span class="check">✅</span>' : ''}<span class="who">${who}</span></button>`;
+    }).join('');
+    const tag = isSettled ? 'Settled' : S.locked ? 'Locked in' : mine ? 'Your pick is in' : 'Open';
+    const adminRow = admin ? `<div class="admin-row">${b.options.map((o) => `<button class="btn small ghost" data-settle="${esc(b.id)}" data-choice="${esc(o)}">✔ ${esc(o)}</button>`).join('')}${isSettled ? `<button class="btn small ghost" data-unsettle="${esc(b.id)}">Undo</button>` : ''}${b.custom ? `<button class="btn small ghost" data-remove="${esc(b.id)}">Delete bet</button>` : ''}</div>` : '';
+    return `<article class="bet ${isSettled ? 'settled' : ''}"><div class="bet-head"><div class="bet-emoji">${esc(b.emoji)}</div><div style="flex:1"><div class="bet-tag">${tag}</div><div class="bet-q">${esc(b.q)}</div></div></div><div class="opts ${two}">${opts}</div>${adminRow}</article>`;
+  }).join('');
+
+  // tiebreaker
+  const tb = S.tiebreak;
+  const tbRes = S.results.tiebreak;
+  const tbMine = myPick('tiebreak');
+  const tbList = picksFor('tiebreak').map((x) => `<span>${x.player}: <b>${esc(x.choice)}</b></span>`).join('');
+  html += `<article class="bet ${tbRes !== undefined ? 'settled' : ''}"><div class="bet-head"><div class="bet-emoji">${tb.emoji}</div><div style="flex:1"><div class="bet-tag">${tbRes !== undefined ? 'Final count: ' + esc(tbRes) : 'Tiebreaker'}</div><div class="bet-q">${esc(tb.q)}</div></div></div>
+    <div class="tb-row"><input id="tbInput" type="number" inputmode="numeric" min="0" max="99" placeholder="Your guess" value="${tbMine !== undefined ? esc(tbMine) : ''}" ${S.locked ? 'disabled' : ''}><button class="btn" id="tbSave" ${S.locked ? 'disabled' : ''}>Save</button></div>
+    <div class="tb-list">${tbList || 'No guesses yet.'}</div>
+    ${admin ? `<div class="admin-row"><button class="btn small ghost" id="tbSettle">✔ Set final count</button></div>` : ''}</article>`;
+
+  // keep typing state in tiebreak input across polls
+  const active = document.activeElement && document.activeElement.id === 'tbInput' ? document.activeElement.value : null;
+  $('#bets').innerHTML = html;
+  if (active !== null) { const i = $('#tbInput'); i.value = active; i.focus(); }
+
+  renderComm();
+}
+
+function renderComm() {
+  const el = $('#commBody');
+  if (el.contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return; // don't clobber typing
+  if (!pin) {
+    el.innerHTML = `<label class="field">PIN<input id="pinInput" type="password" inputmode="numeric" autocomplete="off"></label><div class="row"><button class="btn" id="pinGo">Unlock the desk</button></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="row">
+      <button class="btn" id="lockBtn">${S && S.locked ? 'Reopen betting' : 'Lock all bets'}</button>
+      <button class="btn ghost" id="pinOut">Leave desk</button>
+    </div>
+    <p class="hint">To settle a bet, use the ✔ buttons that now show under each bet above.</p>
+    <label class="field">New bet<input id="nbQ" maxlength="140" placeholder="Does Grandpa tell the fishing story?"></label>
+    <label class="field">Options, comma separated<input id="nbO" value="Yes, No"></label>
+    <label class="field">Emoji<input id="nbE" maxlength="4" value="🎲" style="width:80px"></label>
+    <div class="row"><button class="btn" id="nbAdd">Add bet</button></div>`;
+}
+
+async function act(fn, okMsg) {
+  busy = true;
+  try { S = await fn(); if (okMsg) toast(okMsg); }
+  catch (e) {
+    toast(e.message);
+    if (e.message === 'Wrong PIN.') { pin = null; store.del('gobble-pin'); }
+  }
+  busy = false;
+  render();
+}
+const admin = (body, msg) => act(() => api('/api/admin', { pin, ...body }), msg);
+
+document.addEventListener('click', (ev) => {
+  const t = ev.target.closest('button');
+  if (!t) return;
+  if (t.dataset.player) { me = t.dataset.player; store.set('gobble-me', me); render(); toast('Betting as ' + me[0].toUpperCase() + me.slice(1)); return; }
+  if (t.dataset.settle) return admin({ action: 'settle', betId: t.dataset.settle, choice: t.dataset.choice }, 'Settled');
+  if (t.dataset.unsettle) return admin({ action: 'unsettle', betId: t.dataset.unsettle }, 'Reopened');
+  if (t.dataset.remove) return admin({ action: 'removeBet', betId: t.dataset.remove }, 'Bet deleted');
+  if (t.dataset.bet) {
+    if (!me) { toast('Tap your face up top first'); $('#faces').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    // optimistic
+    const bet = t.dataset.bet, choice = t.dataset.choice;
+    S.picks = S.picks.filter((p) => !(p.player === me && p.bet_id === bet)).concat({ player: me, bet_id: bet, choice });
+    render();
+    return act(() => api('/api/pick', { player: me, betId: bet, choice }));
+  }
+  if (t.id === 'tbSave') {
+    if (!me) return toast('Tap your face up top first');
+    const v = $('#tbInput').value;
+    if (v === '') return toast('Type a number first');
+    return act(() => api('/api/pick', { player: me, betId: 'tiebreak', choice: Number(v) }), 'Tiebreaker saved');
+  }
+  if (t.id === 'tbSettle') {
+    const v = $('#tbInput').value;
+    if (v === '') return toast('Type the final count in the box, then tap this');
+    return admin({ action: 'settle', betId: 'tiebreak', choice: Number(v) }, 'Final count set');
+  }
+  if (t.id === 'pinGo') {
+    const v = $('#pinInput').value.trim();
+    pin = v;
+    return act(async () => { const s = await api('/api/admin', { pin: v, action: 'check' }); store.set('gobble-pin', v); return s; }, 'Welcome, Commissioner');
+  }
+  if (t.id === 'pinOut') { pin = null; store.del('gobble-pin'); return render(); }
+  if (t.id === 'lockBtn') return admin({ action: S.locked ? 'unlock' : 'lock' }, S.locked ? 'Betting reopened' : 'Bets locked');
+  if (t.id === 'nbAdd') {
+    const q = $('#nbQ').value.trim();
+    const options = $('#nbO').value.split(',').map((s) => s.trim()).filter(Boolean);
+    if (!q || options.length < 2) return toast('Need a question and at least 2 options');
+    document.activeElement.blur();
+    return admin({ action: 'addBet', q, options, emoji: $('#nbE').value }, 'Bet added');
+  }
+  if (t.id === 'playBtn') return toggleSong();
+});
+
+load();
+setInterval(() => { if (!document.hidden) load(true); }, 7000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(true); });
+
+/* ---------- The Gobble Dance: an original oom-pah tune, synthesized in the browser ---------- */
+const V = (lyric, move, notes, chord, resp) => ({ lyric, move, notes, chords: [chord, resp], verse: true });
+const C2 = (lyric, notes, c1, c2) => ({ lyric, move: 'Link arms and spin!', notes, chords: [c1, c2] });
+const e = 0.5;
+const verseNotes = [
+  [[76, e], [79, e], [76, e], [79, e], [81, e], [79, e], [76, 1]],
+  [[74, e], [77, e], [74, e], [77, e], [79, e], [77, e], [74, 1]],
+  [[76, e], [79, e], [76, e], [79, e], [84, e], [83, e], [81, 1]],
+  [[79, e], [81, e], [79, e], [77, e], [76, e], [74, e], [72, 1]],
+];
+const chorus = [
+  C2('Gobble, gobble, round we go', [[72, 1], [76, 1], [79, 1], [76, 1], [81, 1], [79, 1], [77, 2]], 'C', 'F'),
+  C2("Pass the rolls and don't be slow", [[74, 1], [77, 1], [81, 1], [77, 1], [79, 1], [77, 1], [76, 2]], 'G', 'C'),
+  C2('Gobble, gobble, save some pie', [[72, 1], [76, 1], [79, 1], [76, 1], [81, 1], [79, 1], [77, 2]], 'C', 'F'),
+  C2("Nap time's coming, by and by", [[81, 1], [79, 1], [77, 1], [74, 1], [76, 1], [74, 1], [72, 2]], 'G', 'C'),
+];
+const SONG = [
+  V('Gobble gobble, flap your wings', 'Gobble hands!', verseNotes[0], 'C', 'C'),
+  V('Shake that tail and do your thing', 'Flap those wings!', verseNotes[1], 'G', 'G'),
+  V('Wiggle wattle, side to side', 'Wattle wiggle!', verseNotes[2], 'C', 'F'),
+  V("Stuffing's coming, open wide", 'Clap clap!', verseNotes[3], 'G', 'C'),
+  null, ...chorus, null,
+  V('Gobble gobble, grab a plate', 'Gobble hands!', verseNotes[0], 'C', 'C'),
+  V("Uncle's napping, dinner's late", 'Flap those wings!', verseNotes[1], 'G', 'G'),
+  V('Babies crying, pass the peas', 'Wattle wiggle!', verseNotes[2], 'C', 'F'),
+  V('One more scoop of stuffing, please', 'Clap clap!', verseNotes[3], 'G', 'C'),
+  null, ...chorus,
+];
+const CHORDS = { C: { root: 48, triad: [60, 64, 67] }, F: { root: 41, triad: [60, 65, 69] }, G: { root: 43, triad: [59, 62, 67] } };
+const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+$('#lyrics').innerHTML = SONG.map((l, i) => (l ? `<li data-line="${i}">${esc(l.lyric)}</li>` : '<li class="gap"></li>')).join('');
+$('#dancers').innerHTML = ['annie', 'maddie', 'ryan', 'noreen', 'joe', 'brady', 'mary'].map((p) => `<img src="faces/${p}.jpg" alt="">`).join('') ;
+
+let ctx = null, master = null, timers = [];
+function tone(type, freq, t, dur, vol, dest, detune = 0) {
+  const o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq; o.detune.value = detune;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.015);
+  g.gain.setValueAtTime(vol, t + Math.max(0.02, dur - 0.05));
+  g.gain.linearRampToValueAtTime(0, t + dur);
+  o.connect(g).connect(dest); o.start(t); o.stop(t + dur + 0.02);
+}
+function clap(t) {
+  const len = 0.09, buf = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  f.type = 'bandpass'; f.frequency.value = 1500; g.gain.value = 0.7;
+  s.buffer = buf; s.connect(f).connect(g).connect(master); s.start(t);
+}
+function gobble(t) {
+  for (let i = 0; i < 6; i++) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), s = t + i * 0.055;
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(620 - i * 45, s);
+    o.frequency.exponentialRampToValueAtTime(300 - i * 20, s + 0.05);
+    g.gain.setValueAtTime(0.16, s); g.gain.linearRampToValueAtTime(0, s + 0.05);
+    o.connect(g).connect(master); o.start(s); o.stop(s + 0.06);
+  }
+}
+function bar(chordName, t, beat, lead) {
+  const c = CHORDS[chordName];
+  for (let b = 0; b < 4; b++) {
+    const bt = t + b * beat;
+    if (b % 2 === 0) tone('triangle', hz(c.root + (b === 2 ? 7 : 0)), bt, beat * 0.8, 0.5, master);
+    else c.triad.forEach((n) => tone('square', hz(n), bt, beat * 0.35, 0.05, lead));
+  }
+}
+function stopSong() {
+  timers.forEach(clearTimeout); timers = [];
+  if (ctx) { ctx.close(); ctx = null; }
+  $('#song').classList.remove('playing');
+  $('#playBtn').textContent = '▶ Play the Gobble Dance';
+  $('#move').textContent = '';
+  document.querySelectorAll('.lyrics li.on').forEach((li) => li.classList.remove('on'));
+}
+function toggleSong() {
+  if (ctx) return stopSong();
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+  const lead = ctx.createBiquadFilter(); lead.type = 'lowpass'; lead.frequency.value = 2400; lead.connect(master);
+  $('#song').classList.add('playing');
+  $('#playBtn').textContent = '■ Stop';
+  let t = ctx.currentTime + 0.25;
+  const start = t;
+  let bpm = 126;
+  // two-bar oom-pah intro
+  let beat = 60 / bpm;
+  bar('C', t, beat, lead); bar('G', t + 4 * beat, beat, lead); t += 8 * beat;
+  SONG.forEach((line, i) => {
+    if (!line) { bpm += 14; return; } // each section a little faster
+    beat = 60 / bpm;
+    const at = t;
+    timers.push(setTimeout(() => {
+      document.querySelectorAll('.lyrics li.on').forEach((li) => li.classList.remove('on'));
+      const li = document.querySelector(`.lyrics li[data-line="${i}"]`);
+      if (li) { li.classList.add('on'); li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+      $('#move').textContent = line.move;
+    }, (at - start + 0.25) * 1000));
+    let nt = t;
+    line.notes.forEach(([m, d]) => {
+      const dur = d * beat * 0.9;
+      tone('sawtooth', hz(m), nt, dur, 0.13, lead, -7);
+      tone('sawtooth', hz(m), nt, dur, 0.13, lead, 7);
+      tone('square', hz(m - 12), nt, dur, 0.04, lead);
+      nt += d * beat;
+    });
+    bar(line.chords[0], t, beat, lead);
+    bar(line.chords[1], t + 4 * beat, beat, lead);
+    if (line.verse) { gobble(t + 4 * beat); clap(t + 6 * beat); clap(t + 7 * beat); }
+    t += 8 * beat;
+  });
+  // big finish
+  beat = 60 / bpm;
+  [60, 64, 67, 72].forEach((n) => tone('sawtooth', hz(n), t, beat * 3, 0.1, lead));
+  tone('triangle', hz(36), t, beat * 3, 0.5, master);
+  gobble(t + beat * 0.5); clap(t + beat * 2); clap(t + beat * 2.5);
+  timers.push(setTimeout(stopSong, (t - start + beat * 4) * 1000));
+}
+</script>
+</body>
+</html>

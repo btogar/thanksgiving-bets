@@ -1,0 +1,17 @@
+{
+  "name": "thanksgiving-bets",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "thanksgiving-bets",
+      "database_id": "3124b683-2346-4a90-bedf-4f0f1a3c3e19"
+    }
+  ]
+}
